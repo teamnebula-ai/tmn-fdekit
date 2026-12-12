@@ -11,7 +11,7 @@ permissions:
 jobs:
   pr-check:
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.CI_RUNNER_LABEL || fromJSON('["self-hosted","nebos-spot"]') }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -24,7 +24,7 @@ jobs:
           python3 .github/tmn-fdekit/scripts/pr_check.py --base "origin/${{ github.base_ref }}" --body "$RUNNER_TEMP/pr-body.md"
   gate:
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.CI_RUNNER_LABEL || fromJSON('["self-hosted","nebos-spot"]') }}
     steps:
       - uses: actions/checkout@v4
       # Add the repo's own setup here (setup-node / setup-python + install) before the gate.
@@ -35,7 +35,7 @@ jobs:
         run: tail -n 200 ~/.tmn-fdekit/logs/*/*.log || true
   redgreen:
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.CI_RUNNER_LABEL || fromJSON('["self-hosted","nebos-spot"]') }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
